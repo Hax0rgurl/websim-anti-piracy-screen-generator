@@ -666,9 +666,21 @@ createApp({
             }
         };
 
+        const warningTranslations = {
+            'English': 'WARNING: Federal law provides severe civil and criminal penalties for the unauthorized reproduction, distribution, or exhibition of copyrighted motion pictures, video tapes, DVDs, or video discs.',
+            'Spanish': 'ADVERTENCIA: La ley federal establece severas penas civiles y penales por la reproducción, distribución o exhibición no autorizada de películas, cintas de video, DVD o discos de video con derechos de autor.',
+            'French': 'AVERTISSEMENT : La loi fédérale prévoit des sanctions civiles et pénales sévères pour la reproduction, la distribution ou la projection non autorisée de films, de cassettes vidéo, de DVD ou de disques vidéo protégés par des droits d\'auteur.',
+            'German': 'WARNUNG: Das Bundesgesetz sieht schwere zivil- und strafrechtliche Strafen für die unbefugte Vervielfältigung, Verbreitung oder Vorführung von urheberrechtlich geschützten Spielfilmen, Videobändern, DVDs oder Videodiscs vor.',
+            'Japanese': '警告：著作権で保護された映画、ビデオテープ、DVD、またはビデオディスクの無断複製、配布、または上映には、連邦法により厳しい民事および刑事罰が科せられます。',
+            'Chinese': '警告：对于未经授权的复制、分发或展示受版权保护的电影、录像带、DVD或视频光盘，联邦法律规定了严厉的民事和刑事处罚。',
+            'Russian': 'ПРЕДУПРЕЖДЕНИЕ: Федеральный закон предусматривает суровые гражданские и уголовные наказания за несанкционированное воспроизведение, распространение или показ защищенных авторским правом кинофильмов, видеокассет, DVD-дисков или видеодисков.'
+        };
+
         function updateLanguageTexts() {
-            // Implement language text updates
-            console.log("Language updated to:", settings.language);
+            if (warningTranslations[settings.language]) {
+                settings.warningText = warningTranslations[settings.language];
+            }
+            generateAntiPiracy();
         }
         
         function getUIText(key) {
@@ -677,7 +689,6 @@ createApp({
         
         function changeUILanguage() {
             document.title = getUIText('title');
-            
             setTimeout(() => {
                 const event = new Event('uiLanguageChanged');
                 document.dispatchEvent(event);
@@ -685,61 +696,341 @@ createApp({
         }
         
         function updateCanvasSize() {
-            // Canvas sizing logic
-            console.log("Canvas size updated");
+            if (canvas.value) {
+                canvas.value.width = 800;
+                canvas.value.height = 600;
+            }
         }
         
         function handleDeviceChange() {
-            // Device change handler
-            console.log("Device changed to:", settings.device);
+            generateAntiPiracy();
         }
         
         function selectWarningIcon(index) {
             settings.selectedWarningIcon = index;
+            generateAntiPiracy();
         }
         
         function handleCompanyLogoUpload(event) {
-            // Company logo upload handler
-            console.log("Company logo uploaded");
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    settings.companyLogo = e.target.result;
+                    generateAntiPiracy();
+                };
+                reader.readAsDataURL(file);
+            }
         }
         
         function handleLogoUpload(event) {
-            // Logo upload handler
-            console.log("Logo uploaded");
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    settings.logo = e.target.result;
+                    generateAntiPiracy();
+                };
+                reader.readAsDataURL(file);
+            }
         }
         
         function getTranslatedText(textType) {
-            // Translated text logic
-            return "Translated text placeholder";
+            if (textType === 'warningText') {
+                return warningTranslations[settings.language] || warningTranslations['English'];
+            }
+            if (textType === 'headerText') return "WARNING";
+            if (textType === 'footerText') return "All Rights Reserved";
+            return "WARNING";
+        }
+
+        function loadImage(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Failed to load image'));
+                img.src = src;
+            });
+        }
+
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                const testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    context.fillText(line, x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, currentY);
         }
         
-        function generateAntiPiracy() {
-            // Generate anti-piracy screen
-            console.log("Generating anti-piracy screen");
+        async function generateAntiPiracy() {
+            if (!ctx.value || !canvas.value) return;
+            const c = canvas.value;
+            const cx = ctx.value;
+            const width = c.width;
+            const height = c.height;
+
+            cx.clearRect(0, 0, width, height);
+
+            // Fill background
+            cx.fillStyle = settings.backgroundColor;
+            cx.fillRect(0, 0, width, height);
+
+            // Setup Text Style
+            cx.fillStyle = settings.textColor;
+            cx.textAlign = 'center';
+            cx.textBaseline = 'top';
+
+            if (settings.effects.textShadow) {
+                cx.shadowColor = 'red';
+                cx.shadowBlur = 10;
+            } else {
+                cx.shadowBlur = 0;
+            }
+
+            // Draw Header
+            let headerText = settings.customText.enabled ? settings.customText.header : "WARNING";
+            if (settings.linuxMode) headerText = "KERNEL PANIC - NOT SYNCING";
+            if (settings.androidSafeMode) headerText = "SAFE MODE";
+            if (settings.factoryReset) headerText = "FACTORY RESET IN PROGRESS";
+            
+            cx.font = `${settings.effects.boldText ? 'bold' : 'normal'} 48px ${settings.fontFamily}`;
+            cx.fillText(headerText, width / 2, 80);
+
+            // Draw Warning Text
+            cx.font = `24px ${settings.fontFamily}`;
+            wrapText(cx, settings.warningText, width / 2, 280, width - 120, 36);
+
+            // Draw Footer / Company
+            if (settings.customText.enabled) {
+                cx.font = `20px ${settings.fontFamily}`;
+                cx.fillText(settings.customText.footer, width / 2, height - 60);
+            } else if (!settings.useCompanyImage) {
+                cx.font = `bold 22px ${settings.fontFamily}`;
+                cx.fillText(settings.companyName, width / 2, height - 60);
+            } else if (settings.companyLogo) {
+                try {
+                    const img = await loadImage(settings.companyLogo);
+                    const imgRatio = img.width / img.height;
+                    cx.drawImage(img, width / 2 - (60 * imgRatio), height - 100, 120 * imgRatio, 80);
+                } catch(e) {}
+            }
+
+            // Draw Warning Icon
+            if (settings.selectedWarningIcon >= 0 && warningIcons[settings.selectedWarningIcon]) {
+                try {
+                    const img = await loadImage(warningIcons[settings.selectedWarningIcon]);
+                    cx.drawImage(img, width / 2 - 50, 150, 100, 100);
+                } catch (e) {}
+            }
+            
+            // Draw Watermark
+            cx.shadowBlur = 0;
+            if (settings.watermarkType === 'bandicam') {
+                cx.fillStyle = 'rgba(255,255,255,0.7)';
+                cx.font = '24px Arial';
+                cx.fillText('www.bandicam.com', width/2, 20);
+            } else if (settings.watermarkType === 'hypercam') {
+                cx.fillStyle = 'black';
+                cx.fillRect(10, 10, 220, 30);
+                cx.fillStyle = 'white';
+                cx.font = '16px Arial';
+                cx.textAlign = 'left';
+                cx.fillText('Unregistered HyperCam 2', 15, 15);
+                cx.textAlign = 'center';
+            }
+
+            applyEffects(cx, width, height);
+        }
+        
+        function applyEffects(cx, width, height) {
+            const imgData = cx.getImageData(0, 0, width, height);
+            const data = imgData.data;
+
+            // Pixels & Noise
+            if (settings.effects.noise || settings.effects.staticBands) {
+                for (let i = 0; i < data.length; i += 4) {
+                    if (settings.effects.noise && Math.random() < 0.15) {
+                        const noiseVal = Math.random() * 255;
+                        data[i] = data[i+1] = data[i+2] = noiseVal;
+                    }
+                    if (settings.effects.staticBands && Math.random() < 0.05 && (Math.floor((i/4)/width) % 50 < 10)) {
+                        data[i] = data[i+1] = data[i+2] = 255;
+                    }
+                }
+            }
+
+            // Color Shift
+            if (settings.effects.colorShift) {
+                const shift = 8;
+                for (let i = 0; i < data.length; i += 4) {
+                    if (i + shift * 4 < data.length) {
+                        data[i] = data[i + shift * 4]; 
+                    }
+                }
+            }
+
+            cx.putImageData(imgData, 0, 0);
+
+            // Glitch
+            if (settings.effects.glitch) {
+                for (let i = 0; i < 8; i++) {
+                    const sy = Math.random() * height;
+                    const sh = Math.random() * 40 + 10;
+                    const dy = sy + (Math.random() - 0.5) * 10;
+                    const dx = (Math.random() - 0.5) * 30;
+                    cx.drawImage(canvas.value, 0, sy, width, sh, dx, dy, width, sh);
+                }
+            }
+
+            // Scanlines Overlay
+            if (settings.effects.scanlines) {
+                cx.fillStyle = 'rgba(0,0,0,0.25)';
+                for (let i = 0; i < height; i += 4) {
+                    cx.fillRect(0, i, width, 2);
+                }
+            }
+
+            // Vignette
+            if (settings.effects.vignette) {
+                const gradient = cx.createRadialGradient(width/2, height/2, width/3, width/2, height/2, width/1.2);
+                gradient.addColorStop(0, 'rgba(0,0,0,0)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0.85)');
+                cx.fillStyle = gradient;
+                cx.fillRect(0, 0, width, height);
+            }
+
+            // Black Spots
+            if (settings.blackSpots) {
+                cx.fillStyle = '#000000';
+                for (let i = 0; i < 15; i++) {
+                    cx.beginPath();
+                    cx.arc(Math.random()*width, Math.random()*height, Math.random()*40 + 10, 0, Math.PI*2);
+                    cx.fill();
+                }
+            }
         }
         
         function playWarningAudio() {
-            // Play warning audio
-            console.log("Playing warning audio");
+            if (!settings.playAudio) return;
+            
+            if (settings.audioType === 'beep') {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const actx = new AudioContext();
+                const osc = actx.createOscillator();
+                const gain = actx.createGain();
+                osc.connect(gain);
+                gain.connect(actx.destination);
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(600, actx.currentTime);
+                osc.frequency.setValueAtTime(1200, actx.currentTime + 0.2);
+                osc.frequency.setValueAtTime(600, actx.currentTime + 0.4);
+                
+                gain.gain.setValueAtTime(0.1, actx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, actx.currentTime + 1.5);
+                
+                osc.start();
+                osc.stop(actx.currentTime + 1.5);
+            } else if (settings.audioType === 'alarm') {
+                if (audioPlayer.value) {
+                    audioPlayer.value.src = '/warning_sound.mp3';
+                    audioPlayer.value.play().catch(e => console.log('Audio error:', e));
+                }
+            } else if (settings.audioType === 'voice') {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(settings.warningText);
+                    const langMap = {
+                        'English': 'en-US',
+                        'Spanish': 'es-ES',
+                        'French': 'fr-FR',
+                        'German': 'de-DE',
+                        'Japanese': 'ja-JP',
+                        'Chinese': 'zh-CN',
+                        'Russian': 'ru-RU'
+                    };
+                    utterance.lang = langMap[settings.language] || 'en-US';
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
         }
         
         function downloadImage() {
-            // Download image logic
-            console.log("Downloading image");
+            if (canvas.value) {
+                const link = document.createElement('a');
+                link.download = `anti-piracy-${settings.year}.png`;
+                link.href = canvas.value.toDataURL('image/png');
+                link.click();
+            }
         }
         
         function generateRandomColor() {
-            return '#' + Math.floor(Math.random()*16777215).toString(16);
+            return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
         }
         
         function invertColor(hex) {
             hex = hex.replace('#', '');
-            return '#' + (Number(`0x1${hex}`) ^ 0xFFFFFF).toString(16).substr(1).toUpperCase();
+            return '#' + (Number(`0x1${hex}`) ^ 0xFFFFFF).toString(16).padStart(6, '0').toUpperCase();
         }
         
         function generateRandomSettings() {
-            // Random settings generation
-            console.log("Generating random settings");
+            const years = [1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020];
+            const devices = ['VHS', 'DVD', 'Laserdisc', 'VCD', 'Blu-ray', 'TV', 'Game Console', 'Android', 'iOS'];
+            const androidBrands = ['Samsung', 'LG', 'Motorola', 'Xiaomi', 'OnePlus', 'Google', 'Huawei'];
+            const iosVersions = ['iOS 7', 'iOS 10', 'iOS 13', 'iOS 15', 'iOS 17'];
+            const qualities = ['high', 'medium', 'low', 'terrible'];
+            const watermarkTypes = ['none', 'bandicam', 'hypercam'];
+            const companies = ['Universal', 'Warner Bros', 'Sony Pictures', 'Paramount', 'Disney', 'Columbia', '20th Century Fox'];
+            
+            settings.year = years[Math.floor(Math.random() * years.length)];
+            settings.device = devices[Math.floor(Math.random() * devices.length)];
+            settings.androidBrand = androidBrands[Math.floor(Math.random() * androidBrands.length)];
+            settings.iosVersion = iosVersions[Math.floor(Math.random() * iosVersions.length)];
+            settings.captureType = ['Screenshot', 'Camera', 'Screen', 'VHS Recording'][Math.floor(Math.random() * 4)];
+            settings.quality = qualities[Math.floor(Math.random() * qualities.length)];
+            settings.watermarkType = watermarkTypes[Math.floor(Math.random() * watermarkTypes.length)];
+            settings.companyName = companies[Math.floor(Math.random() * companies.length)];
+            settings.selectedWarningIcon = Math.floor(Math.random() * (warningIcons.length + 1)) - 1;
+            
+            if (settings.device === 'Android') {
+                settings.androidBrand = androidBrands[Math.floor(Math.random() * androidBrands.length)];
+            } else if (settings.device === 'iOS') {
+                settings.iosVersion = iosVersions[Math.floor(Math.random() * iosVersions.length)];
+            }
+            
+            if (Math.random() > 0.7) {
+                settings.backgroundColor = '#000000';
+                settings.textColor = '#ffffff';
+            } else if (Math.random() > 0.7) {
+                settings.backgroundColor = '#0000aa';
+                settings.textColor = '#ffffff';
+            } else if (Math.random() > 0.7) {
+                settings.backgroundColor = '#aa0000';
+                settings.textColor = '#ffffff';
+            } else {
+                settings.backgroundColor = generateRandomColor();
+                settings.textColor = invertColor(settings.backgroundColor);
+            }
+            
+            settings.effects.scanlines = Math.random() > 0.5;
+            settings.effects.noise = Math.random() > 0.3;
+            settings.effects.glitch = Math.random() > 0.7;
+            settings.effects.textShadow = Math.random() > 0.7;
+            settings.effects.vignette = Math.random() > 0.7;
+            settings.effects.colorShift = Math.random() > 0.7;
+            settings.effects.staticBands = Math.random() > 0.8;
+            settings.blackSpots = Math.random() > 0.8;
+            
+            generateAntiPiracy();
         }
         
         function hideNotification() {
