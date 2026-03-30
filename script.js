@@ -8,12 +8,12 @@ createApp({
         const audioPlayer = ref(null);
         const uiLanguage = ref('English');
         const warningIcons = [
-            '/warning_5735886.png',
-            '/warning_2218567.png',
-            '/alert_5610989.png',
-            '/android-warning-64.png',
-            '/fbi_logo.png',
-            '/black_spot.png',
+            './warning_5735886.png',
+            './warning_2218567.png',
+            './alert_5610989.png',
+            './android-warning-64.png',
+            './fbi_logo.png',
+            './black_spot.png',
         ];
         
         const showNotification = ref(true);
@@ -943,7 +943,7 @@ createApp({
                 osc.stop(actx.currentTime + 1.5);
             } else if (settings.audioType === 'alarm') {
                 if (audioPlayer.value) {
-                    audioPlayer.value.src = '/warning_sound.mp3';
+                    audioPlayer.value.src = './warning_sound.mp3';
                     audioPlayer.value.play().catch(e => console.log('Audio error:', e));
                 }
             } else if (settings.audioType === 'voice') {
