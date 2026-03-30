@@ -303,6 +303,27 @@ footer {
     margin: 0 auto;
 }
 
+.footer-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #888;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.github-link:hover {
+    color: #fff;
+}
+
 .footer-language-selector {
     display: flex;
     align-items: center;
@@ -326,6 +347,11 @@ footer {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     position: relative;
     overflow: hidden;
+}
+
+.github-banner {
+    background: linear-gradient(135deg, #24292e 0%, #040d14 100%);
+    border-left: 4px solid #fff;
 }
 
 .notification-banner::before {

@@ -17,6 +17,7 @@ createApp({
         ];
         
         const showNotification = ref(true);
+        const showGithubNotification = ref(true);
         
         const settings = reactive({
             year: 2000,
@@ -745,6 +746,10 @@ createApp({
             showNotification.value = false;
         }
         
+        function hideGithubNotification() {
+            showGithubNotification.value = false;
+        }
+        
         onMounted(() => {
             ctx.value = canvas.value.getContext('2d');
             updateCanvasSize();
@@ -929,7 +934,9 @@ createApp({
             downloadImage,
             generateRandomSettings,
             showNotification,
-            hideNotification
+            hideNotification,
+            showGithubNotification,
+            hideGithubNotification
         };
     }
 }).mount('#app');
