@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Piracy Screen Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
+                "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.es.min.js"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <div class="notification-banner">
+            <div class="notification-content">
+                <span class="notification-icon">📅</span>
+                <p>It's been months since this was made, time passes fast, don't worry, I still do a casual update on this, plus this was one of the last famous projects before websim changed from websim.ai to websim.com</p>
+                <button class="close-notification" @click="hideNotification" v-if="showNotification">×</button>
+            </div>
+        </div>
+        
+        <header>
+            <h1>Anti-Piracy Screen Generator</h1>
+        </header>
+        
+        <main>
+            <div class="generator-container">
+                <div class="controls">
+                    <h2>Settings</h2>
+                    
+                    <div class="control-tabs">
+                        <button class="tab-btn active" onclick="switchTab('basic-settings')">Basic</button>
+                        <button class="tab-btn" onclick="switchTab('advanced-settings')">Advanced</button>
+                        <button class="tab-btn" onclick="switchTab('effects-settings')">Effects</button>
+                        <button class="tab-btn" onclick="switchTab('audio-settings')">Audio</button>
+                    </div>
+                    
+                    <div id="basic-settings" class="tab-content active">
+                        <div class="control-group">
+                            <label for="year">Year:</label>
+                            <input type="number" id="year" v-model="settings.year" min="1970" max="2030">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="device">Device:</label>
+                            <select id="device" v-model="settings.device" @change="handleDeviceChange">
+                                <option value="VHS">VHS</option>
+                                <option value="DVD">DVD</option>
+                                <option value="Laserdisc">Laserdisc</option>
+                                <option value="VCD">VCD</option>
+                                <option value="Blu-ray">Blu-ray</option>
+                                <option value="TV">Television</option>
+                                <option value="Game Console">Game Console</option>
+                                <option value="Android">Android Phone</option>
+                                <option value="iOS">iOS Phone</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group" v-if="settings.device === 'Android'">
+                            <label for="androidBrand">Android Brand:</label>
+                            <select id="androidBrand" v-model="settings.androidBrand">
+                                <option value="Samsung">Samsung</option>
+                                <option value="LG">LG</option>
+                                <option value="Motorola">Motorola</option>
+                                <option value="Xiaomi">Xiaomi</option>
+                                <option value="OnePlus">OnePlus</option>
+                                <option value="Google">Google</option>
+                                <option value="Huawei">Huawei</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group" v-if="settings.device === 'iOS'">
+                            <label for="iosVersion">iOS Version:</label>
+                            <select id="iosVersion" v-model="settings.iosVersion">
+                                <option value="iOS 7">iOS 7</option>
+                                <option value="iOS 8">iOS 8</option>
+                                <option value="iOS 9">iOS 9</option>
+                                <option value="iOS 10">iOS 10</option>
+                                <option value="iOS 11">iOS 11</option>
+                                <option value="iOS 12">iOS 12</option>
+                                <option value="iOS 13">iOS 13</option>
+                                <option value="iOS 14">iOS 14</option>
+                                <option value="iOS 15">iOS 15</option>
+                                <option value="iOS 16">iOS 16</option>
+                                <option value="iOS 17">iOS 17</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="captureType">Capture Type:</label>
+                            <select id="captureType" v-model="settings.captureType">
+                                <option value="Screenshot">Screenshot</option>
+                                <option value="Camera">Camera Recording</option>
+                                <option value="Screen">Screen Recording</option>
+                                <option value="VHS Recording">VHS Recording</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="quality">Quality:</label>
+                            <select id="quality" v-model="settings.quality">
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                                <option value="terrible">Terrible</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="watermarkType">Screen Watermark:</label>
+                            <select id="watermarkType" v-model="settings.watermarkType">
+                                <option value="none">None</option>
+                                <option value="bandicam">Bandicam</option>
+                                <option value="hypercam">HyperCam 2</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="language">Language:</label>
+                            <select id="language" v-model="settings.language" @change="updateLanguageTexts">
+                                <option value="English">English</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="French">French</option>
+                                <option value="German">German</option>
+                                <option value="Japanese">Japanese</option>
+                                <option value="Chinese">Chinese</option>
+                                <option value="Russian">Russian</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="fontFamily">Text Font:</label>
+                            <select id="fontFamily" v-model="settings.fontFamily">
+                                <option value="Arial">Arial (Default)</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Impact">Impact</option>
+                                <option value="Comic Sans MS">Comic Sans MS</option>
+                                <option value="Verdana">Verdana</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Tahoma">Tahoma</option>
+                                <option value="Trebuchet MS">Trebuchet MS</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="advanced-settings" class="tab-content">
+                        <div class="control-group">
+                            <label for="warningText">Warning Text:</label>
+                            <textarea id="warningText" v-model="settings.warningText" rows="4"></textarea>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="companyName">Company Name:</label>
+                            <input type="text" id="companyName" v-model="settings.companyName">
+                        </div>
+                        
+                        <div class="control-group">
+                            <div>
+                                <input type="checkbox" id="useCompanyImage" v-model="settings.useCompanyImage">
+                                <label for="useCompanyImage">Use Image Instead of Company Name</label>
+                            </div>
+                            <div v-if="settings.useCompanyImage">
+                                <label for="companyLogo">Company Logo Image:</label>
+                                <input type="file" id="companyLogo" @change="handleCompanyLogoUpload" accept="image/*">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="logo">Device Logo Image:</label>
+                            <input type="file" id="logo" @change="handleLogoUpload" accept="image/*">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>Warning Icon:</label>
+                            <div class="warning-icon-selector">
+                                <div v-for="(icon, index) in warningIcons" :key="index" 
+                                     class="warning-icon-option" 
+                                     :class="{ selected: settings.selectedWarningIcon === index }"
+                                     @click="selectWarningIcon(index)">
+                                    <img :src="icon" alt="Warning icon">
+                                </div>
+                                <div class="warning-icon-option" 
+                                     :class="{ selected: settings.selectedWarningIcon === -1 }"
+                                     @click="selectWarningIcon(-1)">
+                                    <span>None</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>Custom Text Options:</label>
+                            <div class="custom-text-options">
+                                <div>
+                                    <input type="checkbox" id="customText" v-model="settings.customText.enabled">
+                                    <label for="customText">Use Custom Text</label>
+                                </div>
+                                
+                                <div v-if="settings.customText.enabled">
+                                    <label for="customHeader">Header:</label>
+                                    <input type="text" id="customHeader" v-model="settings.customText.header">
+                                    
+                                    <label for="customFooter">Footer:</label>
+                                    <input type="text" id="customFooter" v-model="settings.customText.footer">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="effects-settings" class="tab-content">
+                        <div class="control-group">
+                            <label for="background">Background Color:</label>
+                            <input type="color" id="background" v-model="settings.backgroundColor">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="textColor">Text Color:</label>
+                            <input type="color" id="textColor" v-model="settings.textColor">
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>Basic Effects:</label>
+                            <div>
+                                <input type="checkbox" id="scanlines" v-model="settings.effects.scanlines">
+                                <label for="scanlines">Scanlines</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="noise" v-model="settings.effects.noise">
+                                <label for="noise">Static Noise</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="glitch" v-model="settings.effects.glitch">
+                                <label for="glitch">Glitch Effect</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="blur" v-model="settings.effects.blur">
+                                <label for="blur">Blur</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>Advanced Effects:</label>
+                            <div>
+                                <input type="checkbox" id="vhsTrackingLines" v-model="settings.effects.vhsTrackingLines">
+                                <label for="vhsTrackingLines">VHS Tracking Lines</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="colorShift" v-model="settings.effects.colorShift">
+                                <label for="colorShift">RGB Color Shift</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="crt" v-model="settings.effects.crt">
+                                <label for="crt">CRT Curvature</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="vignette" v-model="settings.effects.vignette">
+                                <label for="vignette">Vignette Effect</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>Additional Errors:</label>
+                            <div>
+                                <input type="checkbox" id="deadPixels" v-model="settings.effects.deadPixels">
+                                <label for="deadPixels">Dead Pixels</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="interlacing" v-model="settings.effects.interlacing">
+                                <label for="interlacing">Interlacing</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="verticalHold" v-model="settings.effects.verticalHold">
+                                <label for="verticalHold">Vertical Hold</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dustAndScratches" v-model="settings.effects.dustAndScratches">
+                                <label for="dustAndScratches">Dust & Scratches</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="filmGrain" v-model="settings.effects.filmGrain">
+                                <label for="filmGrain">Film Grain</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>Screen Errors:</label>
+                            <div>
+                                <input type="checkbox" id="brokenScreen" v-model="settings.effects.brokenScreen">
+                                <label for="brokenScreen">Broken Screen</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="burnedPixels" v-model="settings.effects.burnedPixels">
+                                <label for="burnedPixels">Burned-in Pixels</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="lcdBleed" v-model="settings.effects.lcdBleed">
+                                <label for="lcdBleed">LCD Backlight Bleed</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="staticBands" v-model="settings.effects.staticBands">
+                                <label for="staticBands">Static Bands</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="flickering" v-model="settings.effects.flickering">
+                                <label for="flickering">Screen Flickering</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="ycbcrNoise" v-model="settings.effects.ycbcrNoise">
+                                <label for="ycbcrNoise">Color Compression Artifacts</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="pixelation" v-model="settings.effects.pixelation">
+                                <label for="pixelation">Pixelation</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="mosaicEffect" v-model="settings.effects.mosaicEffect">
+                                <label for="mosaicEffect">Mosaic Distortion</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="signalLoss" v-model="settings.effects.signalLoss">
+                                <label for="signalLoss">Signal Loss</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="tearingEffect" v-model="settings.effects.tearingEffect">
+                                <label for="tearingEffect">Screen Tearing</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="digitalArtifacts" v-model="settings.effects.digitalArtifacts">
+                                <label for="digitalArtifacts">Digital Compression Artifacts</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>New Effects:</label>
+                            <div>
+                                <input type="checkbox" id="blackHoles" v-model="settings.effects.blackHoles">
+                                <label for="blackHoles">Black Holes</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="memoryLoss" v-model="settings.effects.memoryLoss">
+                                <label for="memoryLoss">Memory Loss</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dataCorruption" v-model="settings.effects.dataCorruption">
+                                <label for="dataCorruption">Data Corruption</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="blackSpots" v-model="settings.blackSpots">
+                                <label for="blackSpots">Black Spots</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="linuxMode" v-model="settings.linuxMode">
+                                <label for="linuxMode">Linux Mode</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="androidSafeMode" v-model="settings.androidSafeMode">
+                                <label for="androidSafeMode">Android Safe Mode</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="factoryReset" v-model="settings.factoryReset">
+                                <label for="factoryReset">Factory Reset Warning</label>
+                            </div>
+                            
+                            <div>
+                                <input type="checkbox" id="powerFailure" v-model="settings.effects.powerFailure">
+                                <label for="powerFailure">Power Failure</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="vintageTv" v-model="settings.effects.vintageTv">
+                                <label for="vintageTv">Vintage TV</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="raindrops" v-model="settings.effects.raindrops">
+                                <label for="raindrops">Raindrops on Screen</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="batteryLow" v-model="settings.effects.batteryLow">
+                                <label for="batteryLow">Low Battery</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group effects">
+                            <label>Text Effects:</label>
+                            <div>
+                                <input type="checkbox" id="textGlitch" v-model="settings.effects.textGlitch">
+                                <label for="textGlitch">Text Glitch</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="boldText" v-model="settings.effects.boldText">
+                                <label for="boldText">Bold Text</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="textShadow" v-model="settings.effects.textShadow">
+                                <label for="textShadow">Text Shadow</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="audio-settings" class="tab-content">
+                        <div class="control-group">
+                            <div>
+                                <input type="checkbox" id="playAudio" v-model="settings.playAudio">
+                                <label for="playAudio">Play Warning Audio</label>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group" v-if="settings.playAudio">
+                            <label for="audioType">Audio Type:</label>
+                            <select id="audioType" v-model="settings.audioType">
+                                <option value="beep">Warning Beeps</option>
+                                <option value="alarm">Alarm Sound</option>
+                                <option value="voice">Voice Warning</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group" v-if="settings.playAudio && settings.audioType === 'voice'">
+                            <p>Voice language will match your selected interface language</p>
+                        </div>
+                        
+                        <div class="control-group" v-if="settings.playAudio">
+                            <button @click="playWarningAudio" class="preview-btn">Test Audio</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-actions">
+                        <button @click="generateRandomSettings" class="random-btn">Random Settings</button>
+                        <button @click="generateAntiPiracy" class="generate-btn">Generate</button>
+                        <button @click="downloadImage" class="download-btn">Download</button>
+                    </div>
+                </div>
+                
+                <div class="preview">
+                    <h2>Preview</h2>
+                    <div class="canvas-container">
+                        <canvas ref="canvas" width="800" height="600"></canvas>
+                        <div v-if="settings.effects.scanlines" class="scanlines-overlay"></div>
+                    </div>
+                    <audio ref="audioPlayer" id="warningAudio"></audio>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <div class="footer-content">
+                <p>Anti-Piracy Screen Generator 2023</p>
+                <div class="footer-language-selector">
+                    <label for="uiLanguage">UI Language:</label>
+                    <select id="uiLanguage" v-model="uiLanguage" @change="changeUILanguage">
+                        <option value="English">English</option>
+                        <option value="Spanish">Español</option>
+                        <option value="French">Français</option>
+                        <option value="German">Deutsch</option>
+                        <option value="Japanese">日本語</option>
+                        <option value="Chinese">中文</option>
+                        <option value="Russian">Русский</option>
+                    </select>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script type="module" src="script.js"></script>
+    <script>
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`button[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
